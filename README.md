@@ -1,36 +1,121 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Headache Insight
 
-## Getting Started
+頭痛の予兆に気づかせる個人向けWebアプリ（デモ版）
 
-First, run the development server:
+## 概要
+
+「その頭痛、前日にサインが出ているかもしれません」
+
+毎日の体調や生活習慣を簡単に記録するだけで、頭痛が起きる前に重なりやすい状態に気づけるようになります。
+
+## 技術スタック
+
+- **Next.js 16** (App Router)
+- **TypeScript**
+- **Tailwind CSS**
+- **OpenAI API** (オプション、環境変数設定で有効化)
+
+## セットアップ
+
+### 1. 依存関係のインストール
+
+```bash
+npm install
+```
+
+### 2. 開発サーバーの起動
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+ブラウザで [http://localhost:3000](http://localhost:3000) を開いてください。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. LLM統合（オプション）
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+実際のLLM分析を使用する場合は、`.env.local`ファイルを作成して以下を設定してください：
 
-## Learn More
+```env
+OPENAI_API_KEY=your_api_key_here
+```
 
-To learn more about Next.js, take a look at the following resources:
+設定しない場合は、モック分析が使用されます。
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 画面構成
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### ① トップ / コンセプト画面 (`/`)
 
-## Deploy on Vercel
+- キャッチコピーとサブコピーで価値を伝える
+- 「今日の体調を記録する」CTAボタン
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### ② 頭痛ログ入力画面 (`/log`)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- 頭痛の有無（はい/いいえ）
+- 痛みの強さ（1〜5、頭痛あり時のみ）
+- 睡眠時間（選択式）
+- ストレスレベル（1〜5）
+- カフェイン摂取量（杯）
+- 一言メモ（任意）
+
+### ③ 分析結果画面 (`/analysis`)
+
+- LLMが生成した日本語の分析文
+- 傾向、共通要因、提案、注意書きを表示
+
+## データ管理
+
+- ローカルストレージを使用（デモ用）
+- 実際のプロダクションでは、データベースや認証システムの統合が必要です
+
+## デモ用サンプルデータ
+
+デモを見せる際は、以下のような記録を複数回入力すると、より実感のある分析結果が表示されます：
+
+1. **頭痛あり + ストレス高 + 睡眠短い**
+   - 頭痛: はい、強さ4
+   - 睡眠: 5時間
+   - ストレス: 5
+   - カフェイン: 3杯
+
+2. **頭痛なし + ストレス低 + 睡眠十分**
+   - 頭痛: いいえ
+   - 睡眠: 8時間
+   - ストレス: 2
+   - カフェイン: 1杯
+
+3. **頭痛あり + ストレス中 + 睡眠短い**
+   - 頭痛: はい、強さ3
+   - 睡眠: 6時間
+   - ストレス: 4
+   - カフェイン: 2杯
+
+## LLM分析の仕組み
+
+### システムプロンプト
+
+LLMは以下の役割を担います：
+- 頭痛・生活ログの傾向を整理
+- 数値や事実を「生活の言葉」に変換
+- ユーザーが「思い当たる」文章を作る
+
+### 出力形式
+
+```json
+{
+  "summary": "最初の一言（共感）",
+  "trends": "あなたの場合に見られた傾向（2〜3文）",
+  "commonFactors": ["頭痛の前によく重なっていたこと（最大4つ）"],
+  "suggestions": "次に意識してみてもよさそうなこと（命令しない）",
+  "disclaimer": "やさしい注意書き（診断ではない／医師相談の余地）"
+}
+```
+
+## 注意事項
+
+- このアプリは医療行為・診断・治療を行いません
+- デモ用の実装であり、実際のプロダクション使用には追加の開発が必要です
+- データはローカルストレージに保存されます（ブラウザをクリアすると消えます）
+
+## ライセンス
+
+MIT
